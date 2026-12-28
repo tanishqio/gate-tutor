@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The same blue, lime and red as src/theme/colors.ts. -->
+<resources>
+  <color name="tutor_call_background">#153CC6</color>
+  <color name="tutor_call_picture">#DDFB4B</color>
+  <color name="tutor_call_hang_up">#B81D0C</color>
+  <string name="tutor_call_channel">Ongoing call</string>
+</resources>

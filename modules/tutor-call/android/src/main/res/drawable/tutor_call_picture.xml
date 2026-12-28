@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+  android:width="64dp"
+  android:height="64dp"
+  android:viewportWidth="64"
+  android:viewportHeight="64">
+  <path
+    android:fillColor="@color/tutor_call_picture"
+    android:pathData="M0,0h64v64H0z" />
+  <path
+    android:pathData="M17,28v8M24.5,24v16M32,18v28M39.5,24v16M47,28v8"
+    android:strokeWidth="4.5"
+    android:strokeColor="@color/tutor_call_background"
+    android:strokeLineCap="round" />
+</vector>
