@@ -1,4 +1,5 @@
-import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/app-text';
 import { Screen } from '@/components/screen';
@@ -21,12 +22,17 @@ export default function LearnScreen() {
         <AppText>0 of {sampleSubject.topics.length} topics done</AppText>
       </Card>
 
-      <Card style={{ backgroundColor: blue.background }}>
-        <AppText size="title" color={blue.text}>
-          Call your tutor
-        </AppText>
-        <AppText color={blue.muted}>Coming soon. The live AI voice is not added yet.</AppText>
-      </Card>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => router.push('/call')}
+        style={({ pressed }) => pressed && styles.pressed}>
+        <Card style={{ backgroundColor: blue.background }}>
+          <AppText size="title" color={blue.text}>
+            Call your tutor
+          </AppText>
+          <AppText color={blue.muted}>Talk to a live AI voice. It does not follow the topic list yet.</AppText>
+        </Card>
+      </Pressable>
 
       <Card>
         <AppText color={colors.muted}>Topics in order</AppText>
@@ -46,6 +52,7 @@ export default function LearnScreen() {
 }
 
 const styles = StyleSheet.create({
+  pressed: { opacity: 0.8 },
   topic: { alignItems: 'center', flexDirection: 'row', gap: 8, paddingVertical: 14 },
   number: { minWidth: 30 },
   topicName: { flex: 1 },
