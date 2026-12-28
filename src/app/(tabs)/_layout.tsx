@@ -10,6 +10,7 @@ function tabIcon(name: SymbolViewProps['name']) {
 }
 
 const learnIcon = tabIcon({ ios: 'book', android: 'menu_book', web: 'menu_book' });
+const progressIcon = tabIcon({ ios: 'chart.bar', android: 'bar_chart', web: 'bar_chart' });
 
 export default function TabLayout() {
   const { colors } = useTheme();
@@ -24,6 +25,7 @@ export default function TabLayout() {
         tabBarStyle: { backgroundColor: colors.card, borderTopColor: colors.border },
       }}>
       <Tabs.Screen name="index" options={{ title: 'Learn', tabBarIcon: learnIcon }} />
+      <Tabs.Screen name="progress" options={{ title: 'Progress', tabBarIcon: progressIcon }} />
     </Tabs>
   );
 }
