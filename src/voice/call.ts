@@ -2,6 +2,14 @@
 import type { VoicePass, VoiceSessionProblem } from '@/server/voice-session';
 
 import {
+  askForCallExtras,
+  finishBackgroundCall,
+  hideCallNotification,
+  onNotificationButton,
+  startBackgroundCall,
+  updateCallNotification,
+} from './background';
+import {
   askForMicrophone,
   createConnection,
   openMicrophone,
@@ -93,7 +101,11 @@ export async function startCall() {
       throw new CallError(access === 'blocked' ? 'mic_blocked' : 'mic_denied');
     }
 
+    await askForCallExtras();
+    if (!call.open) return;
+
     hangUpAfter(call, ANSWER_TIMEOUT_MS, 'no_answer');
+    startBackgroundCall(notificationFor(state));
     startCallAudio();
     const microphone = await openMicrophone().catch(() => {
       throw new CallError('mic_failed');
@@ -129,6 +141,7 @@ export function setMuted(muted: boolean) {
     track.enabled = !muted;
   });
   update({ muted });
+  updateCallNotification(notificationFor(state));
 }
 
 async function fetchPass(signal: AbortSignal): Promise<VoicePass> {
@@ -208,6 +221,7 @@ function handleEvent(call: Line, event: ServerEvent) {
       clearTimeout(call.timer);
       if (state.phase === 'connecting') {
         update({ phase: 'live', startedAt: Date.now() });
+        updateCallNotification(notificationFor(state));
         send(call, { event_type: 'input', content: [{ type: 'text', text: GREETING }] });
       }
       update({ activity: 'listening' });
@@ -245,7 +259,12 @@ function hangUp(call: Line, problem: CallProblem | null) {
     if (track) track.enabled = false;
   });
   send(call, { event_type: 'interaction.complete' });
-  setTimeout(() => call.connection?.close(), GOODBYE_MS);
+  setTimeout(() => {
+    call.connection?.close();
+    // A new call may already have started, and it still needs the background task.
+    if (!line) finishBackgroundCall();
+  }, GOODBYE_MS);
+  hideCallNotification();
   stopCallAudio();
   update({ phase: 'ended', endedAt: Date.now(), problem });
 }
@@ -254,6 +273,13 @@ function hangUpAfter(call: Line, delay: number, problem: CallProblem) {
   clearTimeout(call.timer);
   call.timer = setTimeout(() => hangUp(call, problem), delay);
 }
+
+function notificationFor({ phase, muted, startedAt }: CallState) {
+  const text = phase === 'connecting' ? 'Connecting…' : muted ? 'You are muted' : 'Voice call';
+  return { title: 'Your tutor', text, muted, muteLabel: muted ? 'Unmute' : 'Mute', startedAt };
+}
+
+onNotificationButton({ hangUp: endCall, toggleMute: () => setMuted(!state.muted) });
 
 type ServerEvent = { event_type?: string; status?: string; error?: unknown };
 
