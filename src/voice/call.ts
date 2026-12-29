@@ -129,10 +129,9 @@ export function endCall() {
   if (line) hangUp(line, null);
 }
 
-/** Ends any running call and forgets it, so the call screen opens fresh next time. */
-export function leaveCall() {
-  endCall();
-  update(newCall);
+/** Forgets a finished call, so the call screen opens fresh next time. */
+export function clearEndedCall() {
+  if (!line) update(newCall);
 }
 
 export function setMuted(muted: boolean) {

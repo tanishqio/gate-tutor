@@ -7,10 +7,13 @@ import { Card } from '@/components/tile';
 import { sampleSubject } from '@/data/sample';
 import { tileColors } from '@/theme/colors';
 import { useTheme } from '@/theme/theme-provider';
+import { useCall } from '@/voice/use-call';
 
 export default function LearnScreen() {
   const { colors } = useTheme();
   const { blue } = tileColors;
+  const { phase } = useCall();
+  const inCall = phase === 'connecting' || phase === 'live';
 
   return (
     <Screen title="Learn">
@@ -28,9 +31,13 @@ export default function LearnScreen() {
         style={({ pressed }) => pressed && styles.pressed}>
         <Card style={{ backgroundColor: blue.background }}>
           <AppText size="title" color={blue.text}>
-            Call your tutor
+            {inCall ? 'Return to your call' : 'Call your tutor'}
           </AppText>
-          <AppText color={blue.muted}>Talk to a live AI voice. It does not follow the topic list yet.</AppText>
+          <AppText color={blue.muted}>
+            {inCall
+              ? 'Your tutor is still on the line.'
+              : 'Talk to a live AI voice. It does not follow the topic list yet.'}
+          </AppText>
         </Card>
       </Pressable>
 

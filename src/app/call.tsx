@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { SymbolView, type SymbolViewProps } from 'expo-symbols';
-import { useEffect, useState, useSyncExternalStore } from 'react';
+import { useEffect, useState } from 'react';
 import { Linking, Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -9,15 +9,14 @@ import { VoiceBars } from '@/components/voice-bars';
 import { tileColors } from '@/theme/colors';
 import { useTheme } from '@/theme/theme-provider';
 import {
+  clearEndedCall,
   endCall,
-  getCallState,
-  leaveCall,
-  onCallChange,
   setMuted,
   startCall,
   type CallProblem,
   type CallState,
 } from '@/voice/call';
+import { useCall } from '@/voice/use-call';
 
 const problemText: Record<CallProblem, string> = {
   mic_denied: 'The tutor needs the microphone to hear you. Tap Start and allow it.',
@@ -39,12 +38,12 @@ const activityText = {
 
 export default function CallScreen() {
   const { colors } = useTheme();
-  const call = useSyncExternalStore(onCallChange, getCallState, getCallState);
+  const call = useCall();
   const { blue, lime, cream, red } = tileColors;
   const active = call.phase === 'connecting' || call.phase === 'live';
 
-  // Closing this screen ends the call, so the microphone is never left on out of sight.
-  useEffect(() => leaveCall, []);
+  // A running call continues when this screen closes. The notification can always end it.
+  useEffect(() => clearEndedCall, []);
 
   return (
     <SafeAreaView style={[styles.screen, { backgroundColor: colors.background }]}>
