@@ -30,7 +30,7 @@ export async function createVoicePass(): Promise<VoicePass> {
     system_instruction: tutorPrompt,
     generation_config: {
       thinking_level: 'low',
-      speech_config: [{ voice: 'Fola', language: 'hi-IN' }],
+      speech_config: [{ voice: 'en-in-tutor-2', language: 'en-IN' }],
     },
   });
   const interactionId = readString(session, 'id');
